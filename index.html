@@ -1,0 +1,572 @@
+<!-- 2026-11-21 rev.9 — ① 카운트다운 숫자를 넘김 시계(플립) 모양으로 바꿈: 숫자가 바뀔 때 위에서 아래로 넘어감 -->
+<!-- 2026-11-21 rev.8 — ① 첫 화면 사진에 스크롤 패럴랙스 효과 추가 (사진이 글자보다 천천히 움직임, "동작 줄이기" 설정 시 꺼짐) -->
+<!-- 2026-11-21 rev.7 — ⑦ 참가비, ⑨ 마지막 신청 유도의 [지금 신청하기] 버튼을 첫 화면 버튼과 같은 높이 60px로 맞춤 -->
+<!-- 2026-11-21 rev.6 — ① 첫 화면 사진 위 검은 그라데이션을 옅게 해서 사진을 조금 더 밝게 함 -->
+<!-- 2026-11-21 rev.5 — 헤더 로고 아래 회색 밑줄 제거 (로고 박스 바탕 흰색, 로고 그림이 박스를 꽉 채움) -->
+<!-- 2026-11-21 rev.4 — 폰트 Noto Sans KR 적용 · ① 첫 화면: 위 여백 줄임, 왼쪽 검은 그라데이션, 정보 3줄 선 제거, 카운트다운 추가, 버튼·카운트다운 높이 60px로 맞춤 -->
+<!-- 2026-11-21 rev.3 — 헤더 로고 글자를 호서대학교 로고 이미지(hoseo_logo.png, 흰 박스 안)로 바꿈 -->
+<!-- 2026-11-21 rev.2 — 사진 3장 배치: ① 첫 화면 main_hero.jpg, ④ 강점 lecture.jpg(새 사진 자리), ⑤ 강사 teacher.jpg -->
+<!-- 2026-11-21 rev.1 — 메인페이지 처음 만듦 (9개 구역 화면만 · 기능 없음) -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>호서대학교 × 일잘러랩 AI 특강 — 퇴근이 빨라지는 AI 업무 활용법</title>
+<!-- 폰트: Noto Sans KR (구글 폰트) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+<style>
+/* 레이아웃: 휴대폰 1열이 기준, 컴퓨터에서는 2~3열. 구역마다 흰색·크림색 배경을 번갈아 씀 */
+:root {
+  --ink: #141613;        /* 글자·어두운 배경 */
+  --paper: #ffffff;      /* 흰 배경 */
+  --cream: #fbf3dc;      /* 번갈아 쓰는 크림 배경 */
+  --lime: #d7f27c;       /* 포인트 연두 */
+  --lime-deep: #c3e255;  /* 버튼 눌렀을 때 */
+  --line: #e4e7dd;       /* 선 */
+  --muted: #5a6157;      /* 흐린 글자 */
+  --on-dark: #ffffff;    /* 어두운 배경 위 글자 */
+  --photo: #d8dbd4;      /* 사진 자리 회색 */
+  --photo-text: #6b7067; /* 사진 자리 글자 */
+  --flip-card: #23271f;  /* 넘김 시계 카드 */
+  --flip-line: rgba(0,0,0,0.6); /* 넘김 시계 가운데 선 */
+  --font: "Noto Sans KR", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.section { padding-block: 64px; }
+.section--cream { background: var(--cream); }
+.section-title {
+  font-size: clamp(1.6rem, 6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  margin-bottom: 32px;
+}
+
+/* 버튼 (지금은 모양만) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--lime);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.06rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn:hover { background: var(--lime-deep); }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.btn--small { min-height: 40px; padding: 0 16px; font-size: 0.92rem; border-radius: 8px; }
+.btn--block { width: 100%; }
+.btn--lg { min-height: 60px; height: 60px; padding: 0 36px; }  /* ⑦·⑨ 버튼: 첫 화면 버튼과 같은 높이 */
+
+/* 사진 자리: 사진이 없으면 회색 박스에 파일 이름이 보임 */
+.photo { position: relative; background: var(--photo); overflow: hidden; }
+.photo::before {
+  content: attr(data-file);
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--photo-text); font-size: 0.9rem; font-weight: 600;
+}
+.photo__img { position: absolute; inset: 0; background-size: cover; background-position: center; }
+
+/* 헤더 */
+.header { position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 68px; }
+.logo { display: block; background: var(--paper); border-radius: 10px; padding: 6px 10px; }
+.logo__img { width: 120px; max-width: 100%; aspect-ratio: 470 / 138; background-size: contain; background-repeat: no-repeat; }
+.logo__img.photo { background: var(--paper); }
+.logo__img.photo::before { font-size: 0.72rem; }
+
+/* ① 첫 화면 */
+.hero { position: relative; background: var(--ink); color: var(--on-dark); }
+.hero__photo { position: absolute; inset: 0; }
+.hero__photo .photo__img { background-position: 30% 20%; will-change: transform; }
+/* 왼쪽이 진하고 오른쪽으로 갈수록 밝아지는 검은 그라데이션 */
+.hero__photo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(14,16,13,0.80) 0%, rgba(14,16,13,0.60) 45%, rgba(14,16,13,0.30) 100%);
+}
+.hero__inner { position: relative; z-index: 1; padding-block: 88px 56px; }
+.hero__eyebrow { color: var(--lime); font-size: 0.95rem; font-weight: 700; }
+.hero__title {
+  margin-top: 14px;
+  font-size: clamp(2.3rem, 10vw, 4.6rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  max-width: 13em;
+}
+.hero__sub { margin-top: 16px; font-size: clamp(1.08rem, 4vw, 1.35rem); opacity: 0.9; }
+.hero__info { margin-top: 24px; display: grid; gap: 6px; }
+.hero__info li { font-weight: 500; }
+
+/* 신청 버튼 + 카운트다운 (높이 60px로 맞춤) */
+.hero__actions { margin-top: 28px; display: flex; flex-direction: column; gap: 12px; max-width: 460px; }
+.btn--hero { min-height: 60px; height: 60px; width: 100%; }
+.countdown {
+  height: 60px; width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 0 12px;
+  border: 1px solid rgba(255,255,255,0.3); border-radius: 10px;
+  background: rgba(14,16,13,0.45);
+  white-space: nowrap;
+}
+.countdown__label { font-size: 0.78rem; font-weight: 500; opacity: 0.85; }
+.countdown__time { display: flex; align-items: center; gap: 6px; }
+.countdown__part { display: inline-flex; align-items: center; }
+.countdown__unit { font-size: 0.78rem; margin-left: 3px; opacity: 0.85; }
+
+/* 넘김 시계 카드: 숫자가 바뀌면 윗장이 아래로 넘어감 */
+.flip {
+  --fh: 36px;
+  position: relative; display: inline-block;
+  width: 30px; height: var(--fh);
+  perspective: 240px;
+  color: var(--lime);
+  font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.flip::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 1px; margin-top: -0.5px; background: var(--flip-line); z-index: 4;
+}
+.flip__half {
+  position: absolute; left: 0; right: 0; height: 50%;
+  overflow: hidden; background: var(--flip-card);
+  backface-visibility: hidden;
+}
+.flip__half span {
+  position: absolute; left: 0; right: 0;
+  height: var(--fh); line-height: var(--fh); text-align: center;
+}
+.flip__half--top { top: 0; border-radius: 6px 6px 0 0; transform-origin: 50% 100%; }
+.flip__half--top span { top: 0; }
+.flip__half--bottom { bottom: 0; border-radius: 0 0 6px 6px; transform-origin: 50% 0; }
+.flip__half--bottom span { bottom: 0; }
+.flip__flap-top { z-index: 3; animation: flipTop 0.28s ease-in forwards; }
+.flip__flap-bottom { z-index: 3; transform: rotateX(90deg); animation: flipBottom 0.28s ease-out 0.28s forwards; }
+@keyframes flipTop { to { transform: rotateX(-90deg); } }
+@keyframes flipBottom { to { transform: rotateX(0deg); } }
+
+/* ② 이런 분께 추천합니다 */
+.recommend { display: grid; gap: 12px; }
+.recommend li {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--line); border-radius: 12px;
+  font-size: 1.05rem; font-weight: 600;
+}
+.check {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--lime); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; margin-top: 1px;
+}
+
+/* ③ 커리큘럼 */
+.timeline { max-width: 760px; position: relative; }
+.timeline li {
+  display: grid; grid-template-columns: 64px 1fr; gap: 16px;
+  padding-block: 20px; border-top: 1px solid rgba(20,22,19,0.14);
+}
+.timeline li:last-child { border-bottom: 1px solid rgba(20,22,19,0.14); }
+.time { font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.timeline h3 { font-size: 1.12rem; font-weight: 800; line-height: 1.4; }
+.timeline p { color: var(--muted); margin-top: 4px; }
+.timeline .is-break .time, .timeline .is-break h3 { color: var(--muted); font-weight: 600; }
+
+/* ④ 강점 3가지 · ⑥ 참가 혜택 카드 */
+.cards { display: grid; gap: 16px; }
+.card { padding: 28px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.card h3 { font-size: 1.2rem; font-weight: 800; line-height: 1.35; }
+.card h3 span { background: linear-gradient(transparent 58%, var(--lime) 58%); }
+.card p { margin-top: 10px; color: var(--muted); }
+.cards--cream .card { background: var(--cream); border-color: transparent; }
+.strength-photo { aspect-ratio: 4 / 3; max-width: 100%; border-radius: 14px; margin-bottom: 20px; }
+
+/* ⑤ 강사 소개 */
+.teacher { display: grid; gap: 40px; align-items: center; }
+.teacher__media { position: relative; max-width: 420px; width: 100%; }
+.teacher__photo { aspect-ratio: 4 / 5; max-width: 100%; border-radius: 4px; }
+.teacher__photo .photo__img { background-position: center 22%; }
+.teacher__name {
+  position: absolute; left: -1px; bottom: -20px;
+  background: var(--lime); color: var(--ink);
+  padding: 16px 22px; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em;
+}
+.teacher__intro { font-size: 1.1rem; font-weight: 700; }
+.career { margin-top: 20px; display: grid; gap: 10px; }
+.career li { padding-left: 2px; color: var(--muted); }
+
+/* ⑦ 참가비 */
+.price-card {
+  max-width: 480px; margin: 0 auto;
+  background: var(--paper); border-radius: 16px; padding: 36px 24px;
+  text-align: center;
+}
+.price-card .section-title { margin-bottom: 24px; }
+.price-row { display: flex; justify-content: center; align-items: baseline; gap: 10px; }
+.price-label { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+.price-old { color: var(--muted); text-decoration: line-through; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.price-new { font-size: clamp(2.6rem, 12vw, 3.6rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.price-row + .price-row { margin-top: 6px; }
+.price-note { margin-top: 16px; color: var(--muted); font-size: 0.92rem; }
+.price-card .btn { margin-top: 28px; }
+
+/* ⑧ 자주 묻는 질문 */
+.faq { max-width: 760px; }
+.faq__item { padding-block: 22px; border-top: 1px solid var(--line); }
+.faq__item:last-child { border-bottom: 1px solid var(--line); }
+.faq dt { font-weight: 800; font-size: 1.08rem; }
+.faq dd { margin-top: 8px; color: var(--muted); }
+
+/* ⑨ 마지막 신청 유도 */
+.final { background: var(--ink); color: var(--on-dark); text-align: center; }
+.final__title {
+  font-size: clamp(1.9rem, 8vw, 3.4rem); font-weight: 800; line-height: 1.2;
+  letter-spacing: -0.03em; text-wrap: balance;
+}
+.final__title em { font-style: normal; color: var(--lime); }
+.final p { margin-top: 14px; opacity: 0.85; }
+.final .btn { margin-top: 32px; }
+
+/* 푸터 */
+.footer { padding-block: 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+.footer .wrap { display: grid; gap: 6px; }
+.footer strong { color: var(--ink); }
+
+/* 컴퓨터 화면 */
+@media (min-width: 768px) {
+  .section { padding-block: 96px; }
+  .hero__inner { padding-block: 100px 88px; }
+  .hero__photo::after { background: linear-gradient(90deg, rgba(14,16,13,0.80) 0%, rgba(14,16,13,0.55) 40%, rgba(14,16,13,0.05) 100%); }
+  .hero__actions { flex-direction: row; max-width: none; }
+  .btn--hero { width: auto; padding: 0 36px; }
+  .countdown { width: auto; padding: 0 22px; gap: 14px; }
+  .countdown__label { font-size: 0.85rem; }
+  .countdown__time { gap: 10px; }
+  .flip { --fh: 40px; width: 36px; font-size: 1.3rem; }
+  .recommend { grid-template-columns: 1fr 1fr; }
+  .cards { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .strength-photo { aspect-ratio: 21 / 9; }
+  .logo__img { width: 150px; }
+  .teacher { grid-template-columns: 420px 1fr; gap: 64px; }
+  .timeline li { grid-template-columns: 96px 1fr; padding-block: 24px; }
+  .price-card { padding: 48px 40px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- 헤더 (화면 맨 위 띠 · 메뉴 없음) -->
+<header class="header">
+  <div class="wrap">
+    <span class="logo" role="img" aria-label="호서대학교">
+      <span class="logo__img photo" data-file="hoseo_logo.png" style="display:block">
+        <span class="photo__img" style="background-image:url('hoseo_logo.png');background-size:100% 100%;background-repeat:no-repeat"></span>
+      </span>
+    </span>
+    <button type="button" class="btn btn--small">신청하기</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ① 첫 화면 -->
+<section class="hero">
+  <div class="hero__photo photo" data-file="main_hero.jpg">
+    <div class="photo__img" id="hero-bg" style="background-image:url('main_hero.jpg')"></div>
+  </div>
+  <div class="wrap hero__inner">
+    <p class="hero__eyebrow">호서대학교 × 일잘러랩 AI 특강</p>
+    <h1 class="hero__title">퇴근이 빨라지는 AI 업무 활용법</h1>
+    <p class="hero__sub">매일 하던 일, AI에게 넘기는 3시간</p>
+    <ul class="hero__info">
+      <li>📅 2026년 12월 12일(토) 오후 2시 ~ 5시</li>
+      <li>📍 호서대학교 강석규 교육관</li>
+      <li>👥 선착순 40명</li>
+    </ul>
+    <div class="hero__actions">
+      <button type="button" class="btn btn--hero">지금 신청하기</button>
+      <!-- ① 카운트다운 (특강 시작까지 남은 시간) -->
+      <div class="countdown" aria-live="off">
+        <span class="countdown__label">특강 시작까지</span>
+        <span class="countdown__time">
+          <span class="countdown__part"><span class="flip" id="cd-d"></span><span class="countdown__unit">일</span></span>
+          <span class="countdown__part"><span class="flip" id="cd-h"></span><span class="countdown__unit">시간</span></span>
+          <span class="countdown__part"><span class="flip" id="cd-m"></span><span class="countdown__unit">분</span></span>
+          <span class="countdown__part"><span class="flip" id="cd-s"></span><span class="countdown__unit">초</span></span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ② 이런 분께 추천합니다 -->
+<section class="section">
+  <div class="wrap">
+    <h2 class="section-title">이런 분께 추천합니다</h2>
+    <ul class="recommend">
+      <li><span class="check" aria-hidden="true">✔</span>매주 같은 보고서를 처음부터 쓰는 분</li>
+      <li><span class="check" aria-hidden="true">✔</span>AI를 써 보려다 뭘 물어야 할지 몰라 포기한 분</li>
+      <li><span class="check" aria-hidden="true">✔</span>회의록 정리에 30분 이상 쓰는 분</li>
+      <li><span class="check" aria-hidden="true">✔</span>팀에 AI 활용법을 전하고 싶은 팀장님</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ③ 커리큘럼 -->
+<section class="section section--cream">
+  <div class="wrap">
+    <h2 class="section-title">3시간, 이렇게 진행합니다</h2>
+    <ol class="timeline">
+      <li>
+        <span class="time">14:00</span>
+        <div><h3>AI에게 일 시키는 법</h3><p>요청문 기본 공식 배우기</p></div>
+      </li>
+      <li>
+        <span class="time">14:50</span>
+        <div><h3>실습 ① 주간보고 10분 만에 쓰기</h3><p>지난주 메모를 넣으면 보고서가 완성됩니다</p></div>
+      </li>
+      <li class="is-break">
+        <span class="time">15:40</span>
+        <div><h3>쉬는 시간</h3></div>
+      </li>
+      <li>
+        <span class="time">15:50</span>
+        <div><h3>실습 ② 회의록·메일 자동 정리</h3><p>녹음 내용을 회의록과 공유 메일로 바꿉니다</p></div>
+      </li>
+      <li>
+        <span class="time">16:40</span>
+        <div><h3>질의응답 + 템플릿 배포</h3></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ④ 강점 3가지 -->
+<section class="section">
+  <div class="wrap">
+    <h2 class="section-title">처음이어도 괜찮은 이유</h2>
+    <!-- ④ 사진 자리: 실습 수업 모습 -->
+    <div class="strength-photo photo" data-file="lecture.jpg">
+      <div class="photo__img" style="background-image:url('lecture.jpg')"></div>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <h3><span>노트북만 가져오세요</span></h3>
+        <p>이론보다 실습입니다. 강사와 함께 한 단계씩 따라 하면 됩니다.</p>
+      </article>
+      <article class="card">
+        <h3><span>내 업무로 바로 실습</span></h3>
+        <p>주간보고, 회의록, 엑셀 정리. 매일 하는 일 3가지를 직접 해 봅니다.</p>
+      </article>
+      <article class="card">
+        <h3><span>돌아가서도 바로 쓰기</span></h3>
+        <p>요청문 템플릿 30개와 1개월 질문방을 드립니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ⑤ 강사 소개 -->
+<section class="section section--cream">
+  <div class="wrap">
+    <h2 class="section-title">강사 소개</h2>
+    <div class="teacher">
+      <div class="teacher__media">
+        <div class="teacher__photo photo" data-file="teacher.jpg">
+          <div class="photo__img" style="background-image:url('teacher.jpg')"></div>
+        </div>
+        <p class="teacher__name">○○○ 강사</p>
+      </div>
+      <div>
+        <p class="teacher__intro">일잘러랩 대표 · AI 업무 활용 교육 전문</p>
+        <ul class="career">
+          <li>· 기업 AI 업무 활용 교육 진행</li>
+          <li>· 직장인 대상 AI 실무 강의 운영</li>
+          <li>· 『퇴근이 빨라지는 AI』 강의 자료 제작</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥ 참가 혜택 -->
+<section class="section">
+  <div class="wrap">
+    <h2 class="section-title">참가자 전원에게 드립니다</h2>
+    <div class="cards cards--cream">
+      <article class="card">
+        <h3><span>요청문 템플릿 30개</span></h3>
+        <p>보고서, 회의록, 메일. 복사해서 바로 쓰는 문장 모음</p>
+      </article>
+      <article class="card">
+        <h3><span>실습 자료 PDF</span></h3>
+        <p>오늘 한 실습을 집에서 다시 따라 할 수 있는 자료</p>
+      </article>
+      <article class="card">
+        <h3><span>1개월 질문방</span></h3>
+        <p>회사에서 막히면 바로 물어보세요</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ⑦ 참가비 -->
+<section class="section section--cream">
+  <div class="wrap">
+    <div class="price-card">
+      <h2 class="section-title">참가비</h2>
+      <p class="price-row"><span class="price-label">정가</span><span class="price-old">49,000원</span></p>
+      <p class="price-row"><span class="price-label">특강가</span><span class="price-new">39,000원</span></p>
+      <p class="price-note">템플릿 30개 · 실습 자료 PDF · 1개월 질문방 포함</p>
+      <button type="button" class="btn btn--lg btn--block">지금 신청하기</button>
+    </div>
+  </div>
+</section>
+
+<!-- ⑧ 자주 묻는 질문 (지금은 모두 펼친 상태) -->
+<section class="section">
+  <div class="wrap">
+    <h2 class="section-title">자주 묻는 질문</h2>
+    <dl class="faq">
+      <div class="faq__item">
+        <dt>Q. 노트북이 꼭 필요한가요?</dt>
+        <dd>A. 네, 직접 따라 하는 실습이라 노트북을 꼭 가져와 주세요.<br>운영체제는 윈도우, 맥 모두 괜찮습니다.</dd>
+      </div>
+      <div class="faq__item">
+        <dt>Q. AI를 한 번도 안 써 봤는데 괜찮나요?</dt>
+        <dd>A. 네, 괜찮습니다. 가입부터 첫 질문까지 강사와 함께 한 단계씩 따라 합니다.</dd>
+      </div>
+      <div class="faq__item">
+        <dt>Q. 주차되나요?</dt>
+        <dd>A. 교내 주차장을 이용하실 수 있습니다.<br>자세한 안내는 신청 후 문자로 보내 드립니다.</dd>
+      </div>
+      <div class="faq__item">
+        <dt>Q. 환불 규정은 어떻게 되나요?</dt>
+        <dd>A. 특강 3일 전까지는 전액 환불됩니다.<br>그 이후에는 환불이 어렵습니다.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<!-- ⑨ 마지막 신청 유도 -->
+<section class="section final">
+  <div class="wrap">
+    <h2 class="final__title">다음 주부터, <em>퇴근이 빨라집니다</em></h2>
+    <p>자리가 차면 조기 마감됩니다.</p>
+    <button type="button" class="btn btn--lg">지금 신청하기</button>
+  </div>
+</section>
+
+</main>
+
+<!-- 푸터 (화면 맨 아래) -->
+<footer class="footer">
+  <div class="wrap">
+    <p><strong>주최: 호서대학교 × 일잘러랩</strong></p>
+    <p>문의: hello@example.com</p>
+    <p>안내: 강의 실습용 예제 페이지입니다.</p>
+    <p>© 2026 일잘러랩</p>
+  </div>
+</footer>
+
+<!-- 카운트다운: 2026-12-12 14:00 (한국 시간)까지 1초마다 줄어듦 -->
+<script>
+(function () {
+  var target = new Date("2026-12-12T14:00:00+09:00").getTime();
+  var els = {
+    d: document.getElementById("cd-d"),
+    h: document.getElementById("cd-h"),
+    m: document.getElementById("cd-m"),
+    s: document.getElementById("cd-s")
+  };
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function two(n) { return n < 10 ? "0" + n : String(n); }
+  function half(pos, v, extra) {
+    return '<span class="flip__half flip__half--' + pos + (extra ? " " + extra : "") + '"><span>' + v + "</span></span>";
+  }
+  // 넘김 시계 한 칸에 숫자 넣기 (바뀔 때만 넘어감)
+  function setFlip(el, v) {
+    var old = el.getAttribute("data-v");
+    if (old === v) return;
+    el.setAttribute("data-v", v);
+    if (old === null || calm) {
+      el.innerHTML = half("top", v) + half("bottom", v);
+      return;
+    }
+    el.innerHTML = half("top", v) + half("bottom", old) +
+      half("top", old, "flip__flap-top") + half("bottom", v, "flip__flap-bottom");
+    var flap = el.querySelector(".flip__flap-bottom");
+    flap.addEventListener("animationend", function () {
+      if (el.getAttribute("data-v") === v) el.innerHTML = half("top", v) + half("bottom", v);
+    });
+  }
+  function tick() {
+    var left = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    setFlip(els.d, two(Math.floor(left / 86400)));
+    setFlip(els.h, two(Math.floor(left % 86400 / 3600)));
+    setFlip(els.m, two(Math.floor(left % 3600 / 60)));
+    setFlip(els.s, two(left % 60));
+    if (left === 0) clearInterval(timer);
+  }
+  var timer = setInterval(tick, 1000);
+  tick();
+})();
+</script>
+
+<!-- 첫 화면 패럴랙스: 스크롤한 거리의 절반만큼만 사진을 움직임 -->
+<script>
+(function () {
+  var bg = document.getElementById("hero-bg");
+  if (!bg) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var hero = bg.closest(".hero");
+  var waiting = false;
+  function move() {
+    waiting = false;
+    var y = window.scrollY || window.pageYOffset;
+    if (y > hero.offsetHeight) return; // 첫 화면이 지나가면 멈춤
+    bg.style.transform = "translate3d(0," + (y * 0.5) + "px,0)";
+  }
+  window.addEventListener("scroll", function () {
+    if (!waiting) { waiting = true; requestAnimationFrame(move); }
+  }, { passive: true });
+  move();
+})();
+</script>
+
+</body>
+</html>
