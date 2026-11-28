@@ -1,3 +1,4 @@
+<!-- 2026-11-28 rev.13 — 헤더 메뉴만 바꿈: [가입](signup.html) [로그인](login.html) 버튼, 로그인하면 "○○님" + [로그아웃] (닉네임은 브라우저에 기억) -->
 <!-- 2026-11-28 rev.12 — 헤더 버튼을 "로그인"(모양만, 짙은 초록)으로 바꿈 · rev.10 토스트 제거 · ①⑦⑨ [지금 신청하기]를 누르면 신청 팝업(이름·연락처·이메일·소속·직위)이 열리고 D1에 저장, 완료 후 신청 정보와 닫기 버튼 표시 -->
 <!-- 2026-11-21 rev.11 — 사진 4장을 img 폴더에서 불러오도록 주소 변경 (예: main_hero.jpg → img/main_hero.jpg) -->
 <!-- 2026-11-21 rev.10 — 헤더 [신청하기]와 ① 첫 화면 [지금 신청하기]를 누르면 화면 가운데에 "신청이 완료되었습니다!" 토스트(와인색 배경)가 2.5초 동안 뜸 -->
@@ -271,9 +272,16 @@ ul, ol { padding: 0; list-style: none; }
 .footer .wrap { display: grid; gap: 6px; }
 .footer strong { color: var(--ink); }
 
-/* 헤더 로그인 버튼 (모양만, 누르면 아무 일 없음) */
+/* 헤더 회원 메뉴: [가입](연두) [로그인](짙은 초록) / 로그인 후 "○○님" [로그아웃] */
 .btn--login { background: var(--login); color: var(--on-dark); }
 .btn--login:hover { background: var(--login-deep); }
+a.btn { text-decoration: none; }
+.member-nav [hidden] { display: none; }
+.member-nav__group { display: flex; align-items: center; gap: 8px; }
+.member-nav__name {
+  max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--on-dark); font-size: 0.92rem; font-weight: 700;
+}
 
 /* 신청 팝업: 페이지 위에 겹쳐 뜨는 창 */
 html:has(.apply[open]) { overflow: hidden; }
@@ -347,7 +355,17 @@ html:has(.apply[open]) { overflow: hidden; }
         <span class="photo__img" style="background-image:url('img/hoseo_logo.png');background-size:100% 100%;background-repeat:no-repeat"></span>
       </span>
     </span>
-    <button type="button" class="btn btn--small btn--login">로그인</button>
+    <!-- 헤더 회원 메뉴 -->
+    <nav class="member-nav" aria-label="회원 메뉴">
+      <span class="member-nav__group" id="nav-guest">
+        <a class="btn btn--small" href="signup.html">가입</a>
+        <a class="btn btn--small btn--login" href="login.html">로그인</a>
+      </span>
+      <span class="member-nav__group" id="nav-member" hidden>
+        <span class="member-nav__name"><span id="nav-nickname"></span>님</span>
+        <button type="button" class="btn btn--small btn--login" id="nav-logout">로그아웃</button>
+      </span>
+    </nav>
   </div>
 </header>
 
@@ -659,6 +677,25 @@ html:has(.apply[open]) { overflow: hidden; }
       })
       .then(function () { submit.disabled = false; });
   });
+})();
+</script>
+
+<!-- 헤더 회원 메뉴: 브라우저에 기억한 닉네임이 있으면 "○○님" + [로그아웃], 없으면 [가입] [로그인] -->
+<script>
+(function () {
+  var KEY = "member_nickname";
+  var nick = "";
+  try { nick = localStorage.getItem(KEY) || ""; } catch (e) {}
+  function show(name) {
+    document.getElementById("nav-guest").hidden = !!name;
+    document.getElementById("nav-member").hidden = !name;
+    document.getElementById("nav-nickname").textContent = name;
+  }
+  document.getElementById("nav-logout").addEventListener("click", function () {
+    try { localStorage.removeItem(KEY); } catch (e) {} // 기억한 닉네임만 지움
+    show("");
+  });
+  show(nick);
 })();
 </script>
 

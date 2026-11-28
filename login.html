@@ -1,0 +1,147 @@
+<!-- 2026-11-28 rev.1 — 로그인 화면 처음 만듦: 제목 "로그인", [카카오로 로그인] (네이버·구글 버튼은 아래에 추가할 자리) -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>로그인 — 호서대학교 × 일잘러랩 AI 특강</title>
+<!-- 폰트: Noto Sans KR (구글 폰트) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+/* 레이아웃: 위 검은 띠(로고) + 크림 바탕 가운데 흰 카드. 색과 글꼴은 index.html과 같음 */
+:root {
+  --ink: #141613;        /* 글자·어두운 띠 */
+  --paper: #ffffff;      /* 흰 카드 */
+  --cream: #fbf3dc;      /* 바탕 */
+  --lime: #d7f27c;       /* 포인트 연두 */
+  --muted: #5a6157;      /* 흐린 글자 */
+  --error: #b3261e;      /* 안내 글자 (빨강) */
+  --kakao: #fee500;      /* 카카오 노랑 */
+  --kakao-deep: #f2d900; /* 카카오 버튼 눌렀을 때 */
+  --photo-text: #6b7067; /* 사진 자리 글자 */
+  --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--cream); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.6; word-break: keep-all; }
+h1, p { margin: 0; }
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* 위 띠: 로고 (누르면 홈) */
+.top { background: var(--ink); }
+.top .wrap { display: flex; align-items: center; height: 68px; }
+.logo { display: block; background: var(--paper); border-radius: 10px; padding: 6px 10px; }
+.logo:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.photo { position: relative; display: block; background: var(--paper); overflow: hidden; width: 120px; aspect-ratio: 470 / 138; }
+.photo::before {
+  content: attr(data-file); position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--photo-text); font-size: 0.72rem; font-weight: 600;
+}
+.photo__img { position: absolute; inset: 0; background-size: 100% 100%; background-repeat: no-repeat; }
+
+/* 가운데 카드 */
+.auth { padding-block: 56px 80px; }
+.card { max-width: 420px; margin: 0 auto; background: var(--paper); border-radius: 16px; padding: 36px 24px 32px; }
+.eyebrow { font-size: 0.9rem; font-weight: 700; color: var(--muted); }
+.title { margin-top: 6px; font-size: clamp(1.7rem, 7vw, 2.1rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; }
+
+/* 로그인 종류 버튼 목록: 버튼이 세로로 쌓임 (네이버·구글은 아래에 추가) */
+.providers { margin-top: 28px; display: grid; gap: 10px; }
+.provider-btn {
+  display: flex; align-items: center; justify-content: center;
+  height: 56px; border-radius: 12px; text-decoration: none;
+  font-size: 1.02rem; font-weight: 800;
+}
+.provider-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.provider-btn--kakao { background: var(--kakao); color: rgba(0,0,0,0.85); }
+.provider-btn--kakao:hover { background: var(--kakao-deep); }
+
+.msg { margin-top: 16px; min-height: 1.5em; font-weight: 700; color: var(--error); }
+.msg--ok { color: var(--ink); }
+.preview-note { background: var(--lime); color: var(--ink); font-size: 0.9rem; font-weight: 700; text-align: center; padding: 8px 16px; }
+
+@media (min-width: 768px) {
+  .auth { padding-block: 96px 120px; }
+  .card { padding: 48px 40px 40px; }
+  .photo { width: 150px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 위 띠 (로고를 누르면 홈) -->
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="호서대학교 — 홈으로">
+      <span class="photo" data-file="hoseo_logo.png"><span class="photo__img" style="background-image:url('img/hoseo_logo.png')"></span></span>
+    </a>
+  </div>
+</header>
+<p class="preview-note" id="preview-note" hidden>미리보기에서는 카카오 연결이 되지 않습니다</p>
+
+<main>
+<!-- ① 로그인 -->
+<section class="auth">
+  <div class="wrap">
+    <div class="card">
+      <p class="eyebrow">호서대학교 × 일잘러랩 AI 특강</p>
+      <h1 class="title">로그인</h1>
+
+      <!-- 로그인 종류 버튼 목록 (네이버·구글 버튼은 이 안, 카카오 버튼 아래에 추가) -->
+      <div class="providers">
+        <a class="provider-btn provider-btn--kakao" href="/api/kakao/login?mode=login" data-provider>카카오로 로그인</a>
+      </div>
+
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 결과 안내: 카카오 확인 후 돌아왔을 때 (?result=...) -->
+<script>
+(function () {
+  // 미리보기에서는 카카오에 연결할 수 없어서 안내만 보여 줌 (실제 사이트는 false)
+  var PREVIEW_MODE = false;
+  var KEY = "member_nickname";
+  var msg = document.getElementById("msg");
+  var params = new URLSearchParams(location.search);
+  var result = params.get("result");
+  var nick = params.get("nick") || "";
+  if (result) history.replaceState(null, "", location.pathname); // 주소창 정리
+
+  if (result === "ok" && nick) {
+    // 가입한 회원 → 닉네임 기억하고 바로 홈으로
+    try { localStorage.setItem(KEY, nick); } catch (e) {}
+    location.replace("./");
+  } else if (result === "notmember") {
+    // 가입하지 않은 사람 → 가입 화면으로
+    msg.textContent = "먼저 가입해 주세요";
+    setTimeout(function () { location.replace("signup.html"); }, 1500);
+  } else if (result === "fail") {
+    msg.textContent = "카카오 확인에 실패했습니다. 다시 시도해 주세요.";
+  }
+
+  if (PREVIEW_MODE) {
+    document.getElementById("preview-note").hidden = false;
+    var btns = document.querySelectorAll("[data-provider]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function (e) {
+        e.preventDefault();
+        msg.textContent = "미리보기에서는 카카오 연결이 되지 않습니다";
+      });
+    }
+  }
+})();
+</script>
+
+</body>
+</html>
