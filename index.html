@@ -1,3 +1,5 @@
+<!-- 2026-11-21 rev.11 — 사진 4장을 img 폴더에서 불러오도록 주소 변경 (예: main_hero.jpg → img/main_hero.jpg) -->
+<!-- 2026-11-21 rev.10 — 헤더 [신청하기]와 ① 첫 화면 [지금 신청하기]를 누르면 화면 가운데에 "신청이 완료되었습니다!" 토스트(와인색 배경)가 2.5초 동안 뜸 -->
 <!-- 2026-11-21 rev.9 — ① 카운트다운 숫자를 넘김 시계(플립) 모양으로 바꿈: 숫자가 바뀔 때 위에서 아래로 넘어감 -->
 <!-- 2026-11-21 rev.8 — ① 첫 화면 사진에 스크롤 패럴랙스 효과 추가 (사진이 글자보다 천천히 움직임, "동작 줄이기" 설정 시 꺼짐) -->
 <!-- 2026-11-21 rev.7 — ⑦ 참가비, ⑨ 마지막 신청 유도의 [지금 신청하기] 버튼을 첫 화면 버튼과 같은 높이 60px로 맞춤 -->
@@ -32,6 +34,7 @@
   --photo-text: #6b7067; /* 사진 자리 글자 */
   --flip-card: #23271f;  /* 넘김 시계 카드 */
   --flip-line: rgba(0,0,0,0.6); /* 넘김 시계 가운데 선 */
+  --wine: #722f37;       /* 신청 완료 토스트 배경 (와인색) */
   --font: "Noto Sans KR", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   color-scheme: light;
 }
@@ -265,6 +268,20 @@ ul, ol { padding: 0; list-style: none; }
 .footer .wrap { display: grid; gap: 6px; }
 .footer strong { color: var(--ink); }
 
+/* 신청 완료 토스트: 화면 한가운데, 와인색 배경 */
+.toast {
+  position: fixed; left: 50%; top: 50%; z-index: 100;
+  transform: translate(-50%, -50%) scale(0.96);
+  width: max-content; max-width: calc(100% - 32px);
+  padding: 18px 28px; border-radius: 12px;
+  background: var(--wine); color: var(--on-dark);
+  font-size: 1.08rem; font-weight: 700; text-align: center;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.is-show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
 /* 컴퓨터 화면 */
 @media (min-width: 768px) {
   .section { padding-block: 96px; }
@@ -294,10 +311,10 @@ ul, ol { padding: 0; list-style: none; }
   <div class="wrap">
     <span class="logo" role="img" aria-label="호서대학교">
       <span class="logo__img photo" data-file="hoseo_logo.png" style="display:block">
-        <span class="photo__img" style="background-image:url('hoseo_logo.png');background-size:100% 100%;background-repeat:no-repeat"></span>
+        <span class="photo__img" style="background-image:url('img/hoseo_logo.png');background-size:100% 100%;background-repeat:no-repeat"></span>
       </span>
     </span>
-    <button type="button" class="btn btn--small">신청하기</button>
+    <button type="button" class="btn btn--small" data-apply>신청하기</button>
   </div>
 </header>
 
@@ -306,7 +323,7 @@ ul, ol { padding: 0; list-style: none; }
 <!-- ① 첫 화면 -->
 <section class="hero">
   <div class="hero__photo photo" data-file="main_hero.jpg">
-    <div class="photo__img" id="hero-bg" style="background-image:url('main_hero.jpg')"></div>
+    <div class="photo__img" id="hero-bg" style="background-image:url('img/main_hero.jpg')"></div>
   </div>
   <div class="wrap hero__inner">
     <p class="hero__eyebrow">호서대학교 × 일잘러랩 AI 특강</p>
@@ -318,7 +335,7 @@ ul, ol { padding: 0; list-style: none; }
       <li>👥 선착순 40명</li>
     </ul>
     <div class="hero__actions">
-      <button type="button" class="btn btn--hero">지금 신청하기</button>
+      <button type="button" class="btn btn--hero" data-apply>지금 신청하기</button>
       <!-- ① 카운트다운 (특강 시작까지 남은 시간) -->
       <div class="countdown" aria-live="off">
         <span class="countdown__label">특강 시작까지</span>
@@ -381,7 +398,7 @@ ul, ol { padding: 0; list-style: none; }
     <h2 class="section-title">처음이어도 괜찮은 이유</h2>
     <!-- ④ 사진 자리: 실습 수업 모습 -->
     <div class="strength-photo photo" data-file="lecture.jpg">
-      <div class="photo__img" style="background-image:url('lecture.jpg')"></div>
+      <div class="photo__img" style="background-image:url('img/lecture.jpg')"></div>
     </div>
     <div class="cards">
       <article class="card">
@@ -407,7 +424,7 @@ ul, ol { padding: 0; list-style: none; }
     <div class="teacher">
       <div class="teacher__media">
         <div class="teacher__photo photo" data-file="teacher.jpg">
-          <div class="photo__img" style="background-image:url('teacher.jpg')"></div>
+          <div class="photo__img" style="background-image:url('img/teacher.jpg')"></div>
         </div>
         <p class="teacher__name">○○○ 강사</p>
       </div>
@@ -502,6 +519,25 @@ ul, ol { padding: 0; list-style: none; }
     <p>© 2026 일잘러랩</p>
   </div>
 </footer>
+
+<!-- 신청 완료 토스트 (헤더·첫 화면 신청 버튼을 누르면 화면 가운데에 뜸) -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 신청 완료 토스트: 버튼을 누르면 2.5초 동안 보였다가 사라짐 -->
+<script>
+(function () {
+  var toast = document.getElementById("toast");
+  var hideTimer;
+  function showToast() {
+    toast.textContent = "신청이 완료되었습니다!";
+    toast.classList.add("is-show");
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { toast.classList.remove("is-show"); }, 2500);
+  }
+  var buttons = document.querySelectorAll("[data-apply]");
+  for (var i = 0; i < buttons.length; i++) buttons[i].addEventListener("click", showToast);
+})();
+</script>
 
 <!-- 카운트다운: 2026-12-12 14:00 (한국 시간)까지 1초마다 줄어듦 -->
 <script>
