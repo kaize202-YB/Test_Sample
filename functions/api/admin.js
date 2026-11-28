@@ -1,3 +1,4 @@
+// 2026-11-28 rev.2 — 회원 목록 보기 추가: GET /api/admin?list=members (번호·로그인 종류·닉네임·가입일·최근 로그인만, 최근 가입 순)
 // 2026-11-28 rev.1 — 관리자 API 처음 만듦: 신청자 목록 보기(GET) · 수정(PUT) · 삭제(DELETE)
 // 주소: /api/admin  (수정·삭제는 /api/admin?id=신청번호)
 // 모든 요청은 "X-Admin-Password" 머리글의 비밀번호를 Cloudflare Secret ADMIN_PASSWORD와 비교해서 맞을 때만 처리해요.
@@ -46,7 +47,15 @@ export async function onRequest({ request, env }) {
   }
 
   try {
-    // 3-1. 목록 보기: 최근 신청이 맨 위
+    // 3-0. 회원 목록 보기: 최근 가입한 사람이 맨 위 (입장권·이메일은 보내지 않음)
+    if (request.method === "GET" && new URL(request.url).searchParams.get("list") === "members") {
+      const { results } = await env.DB.prepare(
+        "SELECT id, provider, nickname, joined_at, last_login_at FROM members ORDER BY id DESC"
+      ).all();
+      return reply({ ok: true, total: results.length, rows: results });
+    }
+
+    // 3-1. 신청자 목록 보기: 최근 신청이 맨 위
     if (request.method === "GET") {
       const { results } = await env.DB.prepare(
         "SELECT " + COLUMNS + " FROM applicants ORDER BY id DESC"
