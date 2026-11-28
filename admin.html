@@ -1,3 +1,4 @@
+<!-- 2026-11-28 rev.2 — 맨 위에 [신청자] [회원] 탭 추가 (처음에는 [회원]) · 회원 탭: 총 회원 수 + 번호·로그인 종류·닉네임(없으면 "가입 중")·가입일·최근 로그인, 최근 가입 순, 보기만 -->
 <!-- 2026-11-28 rev.1 — 관리자 페이지 처음 만듦: 비밀번호 잠금 · 신청자 목록(최근 순, 총 인원) · 줄마다 수정(팝업)·삭제(확인 팝업) -->
 <!doctype html>
 <html lang="ko">
@@ -103,6 +104,18 @@ td.num { font-variant-numeric: tabular-nums; }
 td.actions { display: flex; gap: 6px; }
 .empty { padding: 40px 16px; text-align: center; color: var(--muted); }
 
+/* 탭: [신청자] [회원] — 휴대폰에서는 반씩, 컴퓨터에서는 글자 너비만큼 */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+.tab {
+  height: 46px; padding: 0 24px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--muted);
+  font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
+}
+.tab:hover { color: var(--ink); background: #f6f7f3; }
+.tab[aria-selected="true"] { background: var(--green); color: var(--paper); }
+.tab:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.pending { color: var(--muted); font-weight: 500; }  /* 닉네임 "가입 중" */
+
 /* ③·④ 팝업 공통 */
 .pop {
   width: calc(100% - 32px); max-width: 460px; max-height: calc(100% - 32px); overflow-y: auto;
@@ -120,6 +133,7 @@ td.actions { display: flex; gap: 6px; }
   .lock { padding-block: 120px; }
   .lock__card { padding: 40px 36px; }
   .list { padding-block: 48px 96px; }
+  .tabs { display: inline-grid; grid-template-columns: auto auto; }
 }
 </style>
 </head>
@@ -132,7 +146,7 @@ td.actions { display: flex; gap: 6px; }
     <span class="top__tag">관리자</span>
   </div>
 </header>
-<p class="preview-note" id="preview-note" hidden>미리보기 예시 — 아무 비밀번호나 넣으면 예시 신청자 2줄이 보입니다. 실제 D1에는 저장되지 않습니다.</p>
+<p class="preview-note" id="preview-note" hidden>미리보기 예시 — 아무 비밀번호나 넣으면 예시 회원·신청자가 2줄씩 보입니다. 실제 D1에는 저장되지 않습니다.</p>
 
 <main>
 
@@ -151,20 +165,46 @@ td.actions { display: flex; gap: 6px; }
   </div>
 </section>
 
-<!-- ② 목록 화면 (총 인원 + 신청자 표) -->
+<!-- ② 목록 화면 (탭: [신청자] [회원], 처음에는 [회원]) -->
 <section class="list" id="list" hidden>
   <div class="wrap">
-    <p class="summary"><span class="summary__label">총 신청 인원</span><span class="summary__num" id="total">0</span><span class="summary__label">명</span></p>
-    <p class="msg" id="list-msg" role="alert"></p>
-    <div class="table-box">
-      <table>
-        <thead>
-          <tr><th>신청번호</th><th>이름</th><th>연락처</th><th>이메일</th><th>소속</th><th>직위</th><th>신청시간</th><th>관리</th></tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
-      <p class="empty" id="empty" hidden>아직 신청자가 없습니다.</p>
+
+    <!-- ② 탭 버튼 -->
+    <div class="tabs" role="tablist" aria-label="목록 고르기">
+      <button type="button" class="tab" role="tab" id="tab-applicants" aria-controls="panel-applicants" aria-selected="false">신청자</button>
+      <button type="button" class="tab" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="true">회원</button>
     </div>
+
+    <!-- ②-1 회원 탭 (총 회원 수 + 회원 표, 보기만) -->
+    <div class="panel" role="tabpanel" id="panel-members" aria-labelledby="tab-members">
+      <p class="summary"><span class="summary__label">총 회원 수</span><span class="summary__num" id="m-total">0</span><span class="summary__label">명</span></p>
+      <p class="msg" id="m-msg" role="alert"></p>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr><th>번호</th><th>로그인 종류</th><th>닉네임</th><th>가입일</th><th>최근 로그인</th></tr>
+          </thead>
+          <tbody id="m-rows"></tbody>
+        </table>
+        <p class="empty" id="m-empty" hidden>아직 가입한 회원이 없습니다.</p>
+      </div>
+    </div>
+
+    <!-- ②-2 신청자 탭 (총 인원 + 신청자 표, 수정·삭제) -->
+    <div class="panel" role="tabpanel" id="panel-applicants" aria-labelledby="tab-applicants" hidden>
+      <p class="summary"><span class="summary__label">총 신청 인원</span><span class="summary__num" id="total">0</span><span class="summary__label">명</span></p>
+      <p class="msg" id="list-msg" role="alert"></p>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr><th>신청번호</th><th>이름</th><th>연락처</th><th>이메일</th><th>소속</th><th>직위</th><th>신청시간</th><th>관리</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="empty" id="empty" hidden>아직 신청자가 없습니다.</p>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -201,7 +241,7 @@ td.actions { display: flex; gap: 6px; }
   </div>
 </dialog>
 
-<!-- 관리자 기능: 로그인(이 탭에서만 유지) · 목록 · 수정 · 삭제. 모든 요청은 /api/admin에서 비밀번호를 다시 확인함 -->
+<!-- 관리자 기능: 로그인(이 탭에서만 유지) · 탭(회원/신청자) · 목록 · 수정 · 삭제. 모든 요청은 /api/admin에서 비밀번호를 다시 확인함 -->
 <script>
 (function () {
   // 미리보기에서는 D1에 연결할 수 없어서 예시 2줄로 연습만 함 (실제 사이트는 false)
@@ -228,9 +268,9 @@ td.actions { display: flex; gap: 6px; }
   function recall() { try { return sessionStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
 
   // 서버에 요청 (비밀번호를 머리글에 함께 보냄) → { status, body }
-  function api(method, id, data) {
-    if (PREVIEW_MODE) return fakeApi(method, id, data);
-    var url = "/api/admin" + (id ? "?id=" + encodeURIComponent(id) : "");
+  function api(method, id, data, list) {
+    if (PREVIEW_MODE) return fakeApi(method, id, data, list);
+    var url = "/api/admin" + (id ? "?id=" + encodeURIComponent(id) : "") + (list ? "?list=" + list : "");
     var opts = { method: method, headers: { "X-Admin-Password": password } };
     if (data) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(data); }
     return fetch(url, opts).then(function (res) {
@@ -316,6 +356,46 @@ td.actions { display: flex; gap: 6px; }
     $("lock-msg").textContent = ""; $("pw").value = "";
     $("lock").hidden = true; $("list").hidden = false;
     render();
+    showTab("members"); // 처음에는 [회원] 탭
+  }
+
+  // ② 탭 바꾸기: 누를 때마다 그 목록을 새로 불러옴
+  function showTab(name) {
+    var isMembers = name === "members";
+    $("tab-members").setAttribute("aria-selected", isMembers ? "true" : "false");
+    $("tab-applicants").setAttribute("aria-selected", isMembers ? "false" : "true");
+    $("panel-members").hidden = !isMembers;
+    $("panel-applicants").hidden = isMembers;
+    if (isMembers) loadMembers(); else load();
+  }
+  $("tab-members").addEventListener("click", function () { showTab("members"); });
+  $("tab-applicants").addEventListener("click", function () { showTab("applicants"); });
+
+  // ②-1 회원 목록 불러오기 (보기만)
+  var PROVIDER_NAME = { kakao: "카카오", naver: "네이버", google: "구글" };
+  function loadMembers() {
+    return api("GET", null, null, "members").then(function (r) {
+      if (r.status === 401) { lockOut(); return; }
+      if (!r.body.ok) { $("m-msg").textContent = MSG.load; return; }
+      $("m-msg").textContent = "";
+      renderMembers(r.body.rows || []);
+    }).catch(function () { $("m-msg").textContent = MSG.load; });
+  }
+  function renderMembers(list) {
+    var tbody = $("m-rows");
+    tbody.innerHTML = "";
+    $("m-total").textContent = list.length;
+    $("m-empty").hidden = list.length > 0;
+    list.forEach(function (m) {
+      var tr = document.createElement("tr");
+      cell(tr, m.id, "num");
+      cell(tr, PROVIDER_NAME[m.provider] || m.provider);
+      if (m.nickname) cell(tr, m.nickname);
+      else cell(tr, "가입 중", "pending"); // 닉네임을 아직 입력하지 않은 사람
+      cell(tr, m.joined_at, "num");
+      cell(tr, m.last_login_at, "num");
+      tbody.appendChild(tr);
+    });
   }
 
   // 팝업 열고 닫기
@@ -380,8 +460,13 @@ td.actions { display: flex; gap: 6px; }
     { id: 2, name: "예시 신청자 2", organization: "미리보기 예시", position: "", phone: "010-0000-0002", email: "example2@example.com", created_at: "2026-11-28 10:20:00" },
     { id: 1, name: "예시 신청자 1", organization: "미리보기 예시", position: "팀장", phone: "010-0000-0001", email: "example1@example.com", created_at: "2026-11-27 15:05:00" }
   ];
-  function fakeApi(method, id, data) {
+  var sampleMembers = [
+    { id: 2, provider: "kakao", nickname: "", joined_at: "2026-11-28 11:40:00", last_login_at: "2026-11-28 11:40:00" },
+    { id: 1, provider: "kakao", nickname: "미리보기예시", joined_at: "2026-11-27 09:12:00", last_login_at: "2026-11-28 08:30:00" }
+  ];
+  function fakeApi(method, id, data, list) {
     var res = function (status, body) { return Promise.resolve({ status: status, body: body }); };
+    if (method === "GET" && list === "members") return res(200, { ok: true, total: sampleMembers.length, rows: sampleMembers.slice() });
     if (method === "GET") return res(200, { ok: true, total: sample.length, rows: sample.slice() });
     var idx = -1;
     sample.forEach(function (r, i) { if (r.id === id) idx = i; });
@@ -398,7 +483,7 @@ td.actions { display: flex; gap: 6px; }
   password = recall();
   if (password) {
     $("lock").hidden = true; $("list").hidden = false;
-    load();
+    showTab("members"); // 처음에는 [회원] 탭
   } else {
     $("pw").focus();
   }
